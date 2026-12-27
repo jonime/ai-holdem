@@ -1,4 +1,4 @@
-import { hasLocale, removeLocalePrefix } from "@/lib/i18n";
+import { telemetryPage } from "./page-path";
 
 type PerformanceEvent = {
   type: "vital";
@@ -6,24 +6,16 @@ type PerformanceEvent = {
   route?: string;
 };
 
-// Only report known page shapes. Table URLs grant viewing access, so replace
-// their IDs and discard query strings/fragments before sending telemetry.
 export function redactPerformanceEvent(event: PerformanceEvent): PerformanceEvent | null {
   try {
     const url = new URL(event.url);
     if (url.protocol !== "https:" && url.protocol !== "http:") return null;
-    const firstSegment = url.pathname.split("/")[1];
-    const localized = hasLocale(firstSegment);
-    const pathname = localized ? removeLocalePrefix(url.pathname) : url.pathname;
-    const match = /^\/(?:about|developers|play|join-game|game\/[^/]+)?\/?$/.exec(pathname);
-    if (!match) return null;
-
-    const suffix = pathname.startsWith("/game/") ? "/game/[gameId]" : pathname.replace(/\/$/, "");
-    const prefix = localized ? `/${firstSegment}` : "";
+    const page = telemetryPage(url.pathname);
+    if (!page) return null;
     return {
       type: event.type,
-      url: `${url.origin}${prefix}${suffix || (localized ? "" : "/")}`,
-      route: localized ? `/[lang]${suffix}` : suffix || "/",
+      url: `${url.origin}${page.path}`,
+      route: page.route,
     };
   } catch {
     return null;

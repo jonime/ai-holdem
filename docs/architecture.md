@@ -225,7 +225,7 @@ polling, Realtime, claims or bots. They fetch only the fixed snapshot, start at
 frame zero. Standalone arrows also accept neutral page focus before the first
 interaction, without stealing focus on load. Editable controls, other focused
 controls, modifier keys and open dialogs retain their keys. Metadata is generic noindex/nofollow,
-URLs are excluded from Speed Insights (the component is not mounted on shares),
+URLs are excluded from Speed Insights and GoatCounter,
 and responses set no-referrer. Shared pages have no source-table links.
 
 
