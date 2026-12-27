@@ -34,6 +34,7 @@ import {
   type AppliedGameResponse,
 } from "@/lib/realtime/game-state";
 import { useI18n } from "@/components/poker/I18nProvider";
+import { trackGameEvent } from "@/lib/observability/goatcounter";
 
 import type {
   AIDifficulty,
@@ -184,6 +185,7 @@ export function useGameSession(gameId?: string) {
         : actor?.controller === "human" && current.turnTimer
           ? await api.games.advanceTimeout({ gameId: current.id, expectedVersion: current.version, decisionId: current.turnTimer.decisionId }, options)
         : await api.games.stepBot({ gameId: current.id, expectedVersion: current.version }, options);
+      if (result.game.poker.street === "complete") trackGameEvent("hand_completed");
       return { result, sequence };
     },
     apply: applyGame,
@@ -421,6 +423,8 @@ export function useGameSession(gameId?: string) {
     if (!current()) return;
     const sequence = ++nextResponseSequence.current;
     const body = await api.games.start({ gameId: state.id, expectedVersion: state.version }, { signal });
+    trackGameEvent("hand_started");
+    if (body.game.poker.street === "complete") trackGameEvent("hand_completed");
     if (current()) applyGame(body.game, sequence);
   }), [game, mutate, applyGame]);
   const updateTableSettings = useCallback(async (settings: TableSettings) => mutate(async (signal, current) => {
@@ -436,6 +440,7 @@ export function useGameSession(gameId?: string) {
     await mutate(async (signal, current) => {
       const sequence = ++nextResponseSequence.current;
       const body = await api.games.submitAction({ gameId: game.id, expectedVersion: game.version, action: proposedAction }, { signal });
+      if (body.game.poker.street === "complete") trackGameEvent("hand_completed");
       if (current()) applyGame(body.game, sequence);
     });
   }, [game, mutate, applyGame]);
@@ -444,6 +449,8 @@ export function useGameSession(gameId?: string) {
     await mutate(async (signal, current) => {
       const sequence = ++nextResponseSequence.current;
       const body = await api.games.nextHand({ gameId: game.id, expectedVersion: game.version }, { signal });
+      trackGameEvent("hand_started");
+      if (body.game.poker.street === "complete") trackGameEvent("hand_completed");
       if (current()) applyGame(body.game, sequence);
     });
   }, [game, mutate, applyGame]);

@@ -109,6 +109,20 @@ changing telemetry. See Vercel's [privacy documentation](https://vercel.com/docs
 for the performance data it collects. Web Analytics is not enabled by this
 integration.
 
+## GoatCounter
+
+The browser sends page views and game events to `aiholdem.goatcounter.com` on
+the canonical production origin. No environment variables or migrations are
+needed. Page views use an allowlist of routes and replace table IDs with
+`[gameId]`. Shared replay paths, queries, fragments, referrers, and credentials
+are excluded.
+
+`hand_started` covers Quick Play, the first hand at a custom table, and
+subsequent hands. `hand_completed` covers acknowledged actions that settle a
+hand, including bot turns and automatic folds. These are best-effort browser
+events. After deployment, start and finish a hand on the production site and
+check both events in the GoatCounter dashboard.
+
 ## Personal summary rollout
 
 Apply `20261026000000_add_personal_summary_composition.sql` before the matching

@@ -6,6 +6,7 @@ import { addLocalePrefix, type Locale } from "@/lib/i18n";
 import type { GameDictionary } from "@/lib/i18n/types";
 import { attemptSchema, attemptStorageKey, CookiesRequired, identityFingerprint, type Attempt, type Intent } from "./attempt";
 import { captureDiagnostic, type DiagnosticReport } from "@/lib/http/diagnostics";
+import { trackGameEvent } from "@/lib/observability/goatcounter";
 export type CreationLabels = GameDictionary["creation"];
 export function useCreation(locale: Locale, labels: CreationLabels) {
   const pending = useRef<Attempt | null>(null);
@@ -85,6 +86,7 @@ export function useCreation(locale: Locale, labels: CreationLabels) {
         : api.creation.quickPlay({ lang: locale, botMode: attempt.intent.botMode, hostName: attempt.intent.settings.hostName, creationAttemptId: attempt.id }, { signal }), 15_000, controller.signal);
       if (current !== generation.current) return;
       persist(null); pending.current = null; setHasPending(false);
+      if (attempt.intent.mode === "quick") trackGameEvent("hand_started");
       window.location.assign(addLocalePrefix(`/game/${body.gameId}`, locale));
     } catch (error) {
       if (current !== generation.current) return;

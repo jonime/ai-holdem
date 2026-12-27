@@ -3,6 +3,7 @@ import type { GameTranslator } from "@/lib/i18n/types";
 import { beforeEach, expect, it, vi } from "vitest";
 import { gameplayGame } from "@/test/fixtures/gameplay";
 import { TransportError } from "@/lib/http/api";
+import { trackGameEvent } from "@/lib/observability/goatcounter";
 
 // Minimal hook driver: preserve hook slots across renders and execute only session
 // ownership effects. Network operations and lifecycle callbacks remain explicit.
@@ -20,6 +21,7 @@ vi.mock("./useBotLifecycle", () => ({ useBotLifecycle: () => ({ lifecycle: { rec
 vi.mock("./I18nProvider", () => ({ useI18n: () => ({ locale: "en-US", t: ((key) => key) satisfies GameTranslator }) }));
 vi.mock("@/lib/realtime/useGameChannel", () => ({ useGameChannel: () => "subscribed" }));
 vi.mock("@/lib/identity/player-token-client", () => ({ getClientPlayerToken: () => "owner" }));
+vi.mock("@/lib/observability/goatcounter", () => ({ trackGameEvent: vi.fn() }));
 vi.mock("@/lib/http/api", async importOriginal => ({ ...await importOriginal<object>(), api: {
   games: { get: h.read, settings: h.settings, start: h.start, submitAction: h.action },
   seats: { release: h.release, claim: h.claim, rename: h.rename },
@@ -73,6 +75,28 @@ it("stops an uncertain settings/start workflow at settings", async () => {
   const session = await fixture(); h.settings.mockRejectedValueOnce(new TransportError("invalidResponse", "invalid"));
   await session.startWaitingGame({ seatCount: 2, smallBlind: 1, bigBlind: 2, startingStack: 100, botsShowUncontestedWins: false });
   expect(h.settings).toHaveBeenCalledOnce(); expect(h.start).not.toHaveBeenCalled();
+  expect(trackGameEvent).not.toHaveBeenCalled();
+});
+it("reports a hand start after the server acknowledges it", async () => {
+  const session = await fixture();
+  h.settings.mockResolvedValueOnce({ game: gameplayGame });
+  h.start.mockResolvedValueOnce({ game: gameplayGame });
+  await session.startWaitingGame({ seatCount: 2, smallBlind: 1, bigBlind: 2, startingStack: 100, botsShowUncontestedWins: false });
+  expect(trackGameEvent).toHaveBeenCalledExactlyOnceWith("hand_started");
+});
+it("reports a completed hand from the action response and does not repeat it on refresh", async () => {
+  const session = await fixture();
+  const complete = {
+    ...gameplayGame,
+    version: gameplayGame.version + 1,
+    status: "complete",
+    poker: { ...gameplayGame.poker, street: "complete" },
+  };
+  h.action.mockResolvedValueOnce({ game: complete });
+  h.read.mockResolvedValueOnce({ game: complete });
+  await session.submitAction({ type: "fold" });
+  await session.loadGame(gameplayGame.id);
+  expect(trackGameEvent).toHaveBeenCalledExactlyOnceWith("hand_completed");
 });
 it("uncertain departure stays on the table", async () => {
   const session = await fixture(); h.release.mockRejectedValueOnce(new TransportError("network", "offline"));

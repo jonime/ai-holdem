@@ -10,6 +10,7 @@ import { FEEDBACK_FORM_URL } from "@/lib/constants";
 import styles from "./layout.module.css";
 
 import { PerformanceInsights } from "@/components/PerformanceInsights";
+import { GoatCounter } from "@/components/GoatCounter";
 import { hasLocale, SUPPORTED_LOCALES } from "@/lib/i18n";
 import { getLandingServerDictionary, getMetadataDictionary } from "@/lib/i18n/server";
 import { getSiteOrigin } from "@/lib/site";
@@ -85,6 +86,7 @@ export default async function LocaleLayout({
           </a>
         </footer>
         <Suspense><PerformanceInsights /></Suspense>
+        <Suspense><GoatCounter /></Suspense>
       </body>
     </html>
   );
