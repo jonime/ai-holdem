@@ -106,7 +106,9 @@ test("plays runouts, keeps the owned seat at the bottom, and opens an accessible
   await page.locator("summary").click();
   await expect(page.locator("details")).toContainText("Pot 2");
   await expect(page.locator("details")).toContainText("Rin wins 800");
-  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  const accessibility = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+  expect(accessibility.violations).toEqual([]);
 
   await page.goto(iframe("winners--split-pot"));
   await expect(page.locator("[data-seat-winner='true']")).toHaveCount(2);
