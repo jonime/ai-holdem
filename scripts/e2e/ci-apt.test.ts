@@ -41,6 +41,7 @@ it("replaces archive endpoints, preserving suites, signing keys and unrelated so
   expect(aptDownloadConfiguration).toContain('Acquire::Retries "2";');
   expect(aptDownloadConfiguration).toContain('Acquire::http::Timeout "30";');
   expect(aptDownloadConfiguration).toContain('Acquire::https::Timeout "30";');
+  expect(aptDownloadConfiguration).toContain('APT::Get::Upgrade "false";');
   configureCIApt(directory, runnerEnv, "linux");
   expect(readFileSync(join(directory, "sources.list.d/ubuntu.sources"), "utf8")).toBe(updated);
 });

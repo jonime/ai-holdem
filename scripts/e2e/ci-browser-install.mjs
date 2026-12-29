@@ -3,6 +3,8 @@ import { randomUUID } from "node:crypto";
 import { resolve } from "node:path";
 import { run } from "./process.mjs";
 
+const browserInstallTimeoutSeconds = 20 * 60;
+
 // A process group cannot contain sudo's new sessions or signal root-owned apt.
 // systemd owns the cgroup and its deadline, independently of this Node process.
 export function browserInstallOptions(env = process.env, platform = process.platform) {
@@ -13,7 +15,7 @@ export function browserInstallOptions(env = process.env, platform = process.plat
   const args = ["-n", "systemd-run", "--quiet", "--wait", "--pipe", "--collect", `--unit=${unit}`,
     "--service-type=exec", `--uid=${process.getuid()}`, `--gid=${process.getgid()}`,
     `--working-directory=${process.cwd()}`, "--property=KillMode=control-group",
-    "--property=RuntimeMaxSec=480", "--property=TimeoutStopSec=10", "--expand-environment=no"];
+    `--property=RuntimeMaxSec=${browserInstallTimeoutSeconds}`, "--property=TimeoutStopSec=10", "--expand-environment=no"];
   // Preserve the runner's browser cache and Node path without forwarding application secrets.
   for (const name of ["HOME", "PATH", "CI", "PLAYWRIGHT_BROWSERS_PATH"]) {
     if (env[name]) args.push(`--setenv=${name}=${env[name]}`);
@@ -39,5 +41,5 @@ export async function installCIBrowsers(env = process.env, runCommand = run, pla
       await new Promise(resolveWait => setTimeout(resolveWait, 50));
     }
   };
-  await runCommand(command, args, { env, phase: "browser-install", timeout: 480_000, stopTree });
+  await runCommand(command, args, { env, phase: "browser-install", timeout: browserInstallTimeoutSeconds * 1_000, stopTree });
 }

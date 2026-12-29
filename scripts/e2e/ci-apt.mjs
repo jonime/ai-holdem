@@ -22,9 +22,12 @@ export function ubuntuSourcesOverHTTPS(source) {
 
 // Written to apt.conf.d because Playwright elevates apt with sudo, which may
 // discard environment overrides. A late filename wins over runner defaults.
+// Skip upgrades of already-installed packages named by Playwright. APT can
+// still upgrade dependencies when they are required to install missing packages.
 export const aptDownloadConfiguration = `Acquire::Retries "2";
 Acquire::http::Timeout "30";
 Acquire::https::Timeout "30";
+APT::Get::Upgrade "false";
 `;
 
 export function configureCIApt(aptDirectory = "/etc/apt", env = process.env, platform = process.platform) {
@@ -39,5 +42,5 @@ export function configureCIApt(aptDirectory = "/etc/apt", env = process.env, pla
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   configureCIApt();
-  console.log("Ubuntu HTTPS archives configured; apt connection/data timeouts are 30 seconds with two download retries.");
+  console.log("Ubuntu HTTPS archives configured. APT uses 30-second inactivity timeouts, two download retries, and skips optional upgrades of requested packages.");
 }

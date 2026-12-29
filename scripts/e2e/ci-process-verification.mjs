@@ -30,7 +30,9 @@ for (const mode of ["deadline", "timeout", "cancel"]) {
     await assert.rejects(installCIBrowsers(process.env, async (command, args, options) => {
       const fixtureArgs = [...args.slice(0, -6), process.execPath, "-e", runnerFixture];
       // Exercise the same root-owned runtime deadline independently of Node.
-      fixtureArgs[fixtureArgs.indexOf("--property=RuntimeMaxSec=480")] = "--property=RuntimeMaxSec=4";
+      const deadlineIndex = fixtureArgs.findIndex(arg => arg.startsWith("--property=RuntimeMaxSec="));
+      assert.ok(deadlineIndex >= 0, "Browser service must set a runtime deadline.");
+      fixtureArgs[deadlineIndex] = "--property=RuntimeMaxSec=4";
       if (mode === "cancel") {
         cancellation = setInterval(async () => {
           try {
