@@ -25,8 +25,12 @@ preferences, replay interactions and accessibility without the game server.
 
 ## Publish
 
-The repository’s Pages source is **GitHub Actions**. After the changes land on
-`main`, open **Actions → Publish Storybook to GitHub Pages → Run workflow** and
-select `main`. The workflow builds and uploads `storybook-static/` and deploys
-it to Pages. The production game continues to use its existing deployment.
+The repository’s Pages source is **GitHub Actions**. Pushes to `main` publish
+automatically when they change stories, Storybook configuration, shared
+components or libraries, global CSS, or the gallery’s build inputs. The workflow
+builds and uploads `storybook-static/` and deploys it to Pages.
+
+To publish on demand, open **Actions → Publish Storybook to GitHub Pages → Run
+workflow** and select `main`. The production game continues to use its existing
+deployment.
 [Published gallery](https://jonime.github.io/ai-holdem/)
