@@ -118,11 +118,13 @@ PR CI does not run browser regression. The following browser setup rules apply t
 the nightly/manual browser workflow, not the SQL-only PR job.
 Before setup, the CI-only `scripts/e2e/ci-apt.mjs` configures Ubuntu HTTPS archives
 and apt HTTP/HTTPS connection/data inactivity timeouts of 30 seconds with two
-download retries on the disposable GitHub runner. Preserve package signing keys,
-suites and third-party sources; never run this reconfiguration on local machines.
+download retries on the disposable GitHub runner. APT skips upgrades of
+already-installed packages named by Playwright and can still upgrade dependencies
+required by missing packages. Preserve package signing keys, suites and
+third-party sources; never run this reconfiguration on local machines.
 The CI browser installer runs as the runner user in a uniquely named systemd
 service. Its control group contains sudo/apt descendants across session changes;
-root-managed termination enforces an eight-minute runtime limit and escalates
+root-managed termination enforces a 20-minute runtime limit and escalates
 from TERM to KILL after ten seconds. Cancellation awaits service shutdown before
 setup settles. This requires systemd and passwordless sudo on Ubuntu GitHub
 runners and fails if containment is unavailable. A CI fixture verifies timeout
@@ -130,6 +132,7 @@ and cancellation with a root-owned detached descendant before actual setup.
 Local commands do not use systemd. Generic process-group cancellation also
 escalates ten seconds after the cancellation request, independently of its original deadline.
 
+The browser job has a 50-minute limit with 21 minutes for concurrent setup.
 Browser/system dependency installation and Supabase setup overlap through
 `scripts/e2e/ci-setup.mjs`; both must exit successfully before checks, and setup
 failures wait for both tasks to exit before unconditional teardown. Supabase registry

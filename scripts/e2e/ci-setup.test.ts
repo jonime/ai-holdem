@@ -15,8 +15,8 @@ it("starts both setup tasks before either finishes, retaining install coverage a
   const setup = setupCI(run, { CI: "true", GITHUB_ACTIONS: "true", NODE_ENV: "test" }, "linux");
   expect(run).toHaveBeenCalledTimes(2);
   expect(run.mock.calls[0][0]).toBe("sudo");
-  expect(run.mock.calls[0][1]).toEqual(expect.arrayContaining([expect.stringContaining("@playwright/test/cli.js"), "install", "--with-deps", "chromium", "webkit", "--property=KillMode=control-group", "--property=RuntimeMaxSec=480"]));
-  expect(run.mock.calls[0][2]).toMatchObject({ phase: "browser-install", timeout: 480_000 });
+  expect(run.mock.calls[0][1]).toEqual(expect.arrayContaining([expect.stringContaining("@playwright/test/cli.js"), "install", "--with-deps", "chromium", "webkit", "--property=KillMode=control-group", "--property=RuntimeMaxSec=1200"]));
+  expect(run.mock.calls[0][2]).toMatchObject({ phase: "browser-install", timeout: 1_200_000 });
   expect(run.mock.calls[1][1]).toEqual([expect.stringContaining("scripts/e2e/supabase.mjs")]);
   expect(run.mock.calls[1][2]).toMatchObject({ phase: "supabase-setup", timeout: 720_000 });
   browsers.resolve();

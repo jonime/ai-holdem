@@ -6,7 +6,7 @@ it("contains the complete installer in a root-managed cgroup under the runner UI
   expect(options.command).toBe("sudo");
   expect(options.args).toEqual(expect.arrayContaining([
     "-n", "systemd-run", "--wait", "--pipe", "--collect", "--service-type=exec",
-    "--property=KillMode=control-group", "--property=RuntimeMaxSec=480", "--property=TimeoutStopSec=10",
+    "--property=KillMode=control-group", "--property=RuntimeMaxSec=1200", "--property=TimeoutStopSec=10",
     `--uid=${process.getuid!()}`, "--setenv=HOME=/home/runner", "--expand-environment=no",
   ]));
   expect(options.args.join(" ")).not.toContain("must-not-forward");

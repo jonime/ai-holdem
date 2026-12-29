@@ -274,7 +274,7 @@ regression triggers are unchanged.
 `npm run test:e2e:ci` selection daily at **03:00 UTC** and through manual dispatch,
 against current `main`. Nightly/manual runs retain the isolated
 production build, full local Supabase including Realtime, Chromium smoke/UI plus
-both WebKit compatibility projects, one worker, zero retries, 30-minute job
+both WebKit compatibility projects, one worker, zero retries, 50-minute job
 limit, seven-day diagnostics, unconditional cleanup and cancellation of superseded
 runs. The workflow uses Ubuntu **24.04**, Node from `.nvmrc`, `npm ci`, Supabase
 CLI **2.120.0**, and the installed Playwright version's Chromium and WebKit.
@@ -286,14 +286,14 @@ GitHub runner. It replaces Ubuntu's Azure/mirror-list archive endpoints with
 preserving suites, components and signing keys. It leaves third-party sources
 unchanged and fails on an unexpected Ubuntu source layout. A late apt configuration
 file sets HTTP/HTTPS connection/data inactivity timeouts to 30 seconds and permits
-two retries per failed download. These apply to Playwright's sudo-invoked apt
-commands; they are not whole-install deadlines or browser-test retries. Local
-machines are not reconfigured. The existing setup deadlines remain unchanged.
-This targets the slow Ubuntu package downloads observed in
-[this failed setup](https://github.com/jonime/ai-holdem/actions/runs/39999381499),
-where Supabase was healthy while browser system dependencies were still downloading
-at the 13-minute step timeout. Confirm installation duration and full test results
-in a new GitHub Actions run; local helper tests do not establish mirror performance.
+two retries per failed download. It also tells APT to skip upgrading
+already-installed packages named by Playwright. APT can still upgrade
+dependencies required to install missing packages. These settings apply to
+Playwright's sudo-invoked apt commands on the disposable CI runner.
+The browser installer has a 20-minute limit within the 21-minute concurrent
+setup step. This budget accommodates slow downloads like those in the run that
+requested 222 MB of archives and hit the previous eight-minute installer limit.
+[Failed browser setup](https://github.com/jonime/ai-holdem/actions/runs/52498717733).
 CI's `scripts/e2e/ci-setup.mjs` installs browsers/system dependencies alongside
 Supabase startup and migration application. Both tasks must finish successfully
 before browser tests begin; failures wait for both children to exit before
@@ -349,7 +349,7 @@ selects Chromium smoke/UI coverage and both focused WebKit projects, building
 once and running one Playwright invocation with one combined HTML report. The
 runner allows 15 minutes for browsers; the application server allows 16 minutes
 so Playwright can finish and shut it down. The workflow retains its 18-minute
-build/browser step limit and 30-minute integration-job limit. The UI
+build/browser step limit within the 50-minute browser job. The UI
 suite includes tests in `dialogs.spec.ts`, `betting-controls.spec.ts`,
 `hand-results-actions.spec.ts`, `request-recovery.spec.ts`, `table-loading.spec.ts`,
 and `turn-notifications.spec.ts`, preserving
@@ -436,7 +436,7 @@ cannot silently omit any required project or suite. Empty selections fail in all
 
 The CI browser installer runs as the runner user in a uniquely named systemd
 service. Its control group contains sudo/apt descendants across session changes;
-root-managed termination enforces an eight-minute runtime limit and escalates
+root-managed termination enforces a 20-minute runtime limit and escalates
 from TERM to KILL after ten seconds. Cancellation awaits service shutdown before
 setup settles. This requires systemd and passwordless sudo on Ubuntu GitHub
 runners and fails if containment is unavailable. A CI fixture verifies timeout
