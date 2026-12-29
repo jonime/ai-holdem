@@ -1,0 +1,12 @@
+:root { --font-space-grotesk: "Space Grotesk"; }
+
+.gallery { max-width: 1000px; margin-inline: auto; padding: 16px 8px; }
+.seat-gallery { display: grid; grid-template-columns: repeat(auto-fit, 150px); gap: 20px; justify-content: center; padding: 12px 0; }
+.seat-gallery figure { margin: 0; text-align: center; align-content: end; }
+.seat-gallery figcaption { margin-top: 16px; }
+@media (max-width: 640px) {
+  .seat-gallery { grid-template-columns: repeat(auto-fit, 86px); column-gap: 22px; }
+}
+
+/* Match the live table shell width for a geometry comparison. */
+.comparison-replay { padding-inline: 1px; }

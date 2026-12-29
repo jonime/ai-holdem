@@ -24,6 +24,9 @@ test("reviews persisted hands from Actions, with private cards, manual navigatio
     await expect(dialog(page).getByRole("button", { name: "Back to Actions" })).toHaveCount(0);
     await expect(dialog(page).getByRole("button", { name: "Close", exact: true })).toBeFocused();
     await expect(dialog(page).locator("[data-replay-frame]")).toHaveAttribute("data-replay-frame","0");
+    const owner = dialog(page).locator(`[data-table-seat="${replay.viewer?.seat}"]`);
+    await expect(owner).toHaveCSS("--seat-y", "84%");
+    await expect(dialog(page).locator(`[data-table-seat="${replay.frames[0].nextActorSeat}"] [data-seat-active]`)).toHaveAttribute("data-seat-active", "true");
     for (const key of ["Tab", "Shift+Tab"]) {
       await page.keyboard.press(key);
       expect(await dialog(page).evaluate(node => node.contains(document.activeElement) || document.activeElement === document.body)).toBe(true);
@@ -36,19 +39,19 @@ test("reviews persisted hands from Actions, with private cards, manual navigatio
     await expect(dialog(page).getByRole("img", { name: "Hidden card", exact: true })).toHaveCount(2);
     await expect(dialog(page).getByRole("button", { name: "Previous", exact: true })).toBeDisabled();
     await expect(dialog(page).getByRole("button", { name: "Flop", exact: true })).toBeDisabled();
-    const geometry = () => dialog(page).locator('[class*="table"]').evaluate(node => ({
+    const geometry = () => dialog(page).locator("[data-table-surface]").evaluate(node => ({
       height: node.getBoundingClientRect().height,
-      boardHeight: node.querySelector('[class*="board"]')!.getBoundingClientRect().height,
-      seats: [...node.querySelectorAll("article")].map(seat => seat.getBoundingClientRect().height),
+      boardHeight: node.querySelector("[data-table-board]")!.getBoundingClientRect().height,
+      seats: [...node.querySelectorAll("[data-table-seat]")].map(seat => seat.getBoundingClientRect().height),
     }));
     const initialGeometry = await geometry();
-    const bets = dialog(page).locator("[data-replay-bet]");
+    const bets = dialog(page).locator("[data-seat-bet]");
     await expect(bets).toHaveCount(replay.frames[0].players.filter(p => p.bet > 0).length);
-    expect(await bets.evaluateAll(nodes => nodes.map(node => Number(node.getAttribute("data-replay-bet"))))).toEqual(replay.frames[0].players.filter(p => p.bet > 0).map(p => p.bet));
-    for (const stack of await dialog(page).locator("[data-replay-stack]").all()) {
+    expect(await bets.evaluateAll(nodes => nodes.map(node => Number(node.getAttribute("data-seat-bet"))))).toEqual(replay.frames[0].players.filter(p => p.bet > 0).map(p => p.bet));
+    for (const stack of await dialog(page).locator("[data-seat-stack]").all()) {
       await expect(stack).not.toContainText("Bet");
     }
-    await expect(dialog(page).locator('[class*="board"] [data-playing-card]')).toHaveCount(5);
+    await expect(dialog(page).locator("[data-table-board] [data-playing-card]")).toHaveCount(5);
     await expect(dialog(page).getByTitle("Dealer", { exact: true })).toHaveCount(1);
     await expect(dialog(page).getByTitle("Big blind", { exact: true })).toHaveCount(1);
     await page.keyboard.press("ArrowRight");
@@ -59,12 +62,13 @@ test("reviews persisted hands from Actions, with private cards, manual navigatio
     await expect(dialog(page)).not.toContainText("Next to act:");
     await dialog(page).getByRole("button", { name: "Result", exact: true }).click();
     await expect(dialog(page)).not.toContainText("The live game continues during review.");
-    await expect(dialog(page).locator("ol")).toHaveCount(0);
+    await dialog(page).locator("summary").filter({ hasText: "Pot" }).click();
+    await expect(dialog(page).locator("details")).toContainText("Pot 1");
     await expect(bets).toHaveCount(0);
     expect(await geometry()).toEqual(initialGeometry);
     const seatAwards = new Map<number, number>();
     for (const pot of replay.pots) for (const award of pot.awards) seatAwards.set(award.seat, (seatAwards.get(award.seat) ?? 0) + award.amount);
-    await expect(dialog(page).locator('[data-replay-winner="true"]')).toHaveCount([...seatAwards.values()].filter(amount => amount > 0).length);
+    await expect(dialog(page).locator('[data-seat-winner="true"]')).toHaveCount([...seatAwards.values()].filter(amount => amount > 0).length);
     for (const [seat, amount] of seatAwards) {
       if (amount === 0) continue;
       const player = replay.participants.find(p => p.seat === seat)!;
@@ -84,7 +88,7 @@ test("reviews persisted hands from Actions, with private cards, manual navigatio
     await page.keyboard.press("ArrowRight");
     await expect(dialog(page).locator("[data-replay-frame]")).toHaveAttribute("data-replay-frame", "1");
     // Clicking noninteractive content or leaving focus on the dialog also works.
-    await dialog(page).locator('[class*="board"]').click();
+    await dialog(page).locator("[data-table-board]").click();
     await page.keyboard.press("ArrowLeft");
     await expect(dialog(page).locator("[data-replay-frame]")).toHaveAttribute("data-replay-frame", "0");
     await dialog(page).focus();

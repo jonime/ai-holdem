@@ -1,7 +1,8 @@
 import "server-only";
 import { isDeepStrictEqual } from "node:util";
 import { z } from "zod";
-import { pokerEngineAdapter as engine } from "./adapter";
+import { findGameWinnerId } from "./table-winner";
+import { evaluateVisibleCards, pokerEngineAdapter as engine } from "./adapter";
 import { parseBotHandContext } from "@/lib/supabase/bot-context-parser";
 import { replayResponseSchema, type HandReplay, type ReplayFrame, type ReplayUnavailableCode } from "@/lib/http/replay-contracts";
 
@@ -33,11 +34,12 @@ export function reconstructHandReplay(raw: unknown, gameId: string, handNumber: 
     const participants = start.players.map(p => {
       const config = initial.config.players.find(c => c.id === p.id && c.seat === p.seat);
       if (!config) throw new Error();
-      return { seat: p.seat, name: config.name };
+      return { seat: p.seat, name: config.name, controller: config.controller === "human" ? "human" : "bot" };
     });
     const frames: ReplayFrame[] = [{ kind: "start", street: start.street, board: start.communityCards, pot: start.pot,
       nextActorSeat: start.currentActorSeat, action: null, players: start.players.map(p => ({ seat: p.seat, stack: p.stack,
         bet: p.committedStreet, folded: p.folded, allIn: p.allIn, cards: null })) }];
+    const leavingByFrame: ReadonlySet<string>[] = [new Set()];
     let state = initial;
     for (const [index, item] of history.actions.entries()) {
       const persisted = row.actions[index];
@@ -51,8 +53,12 @@ export function reconstructHandReplay(raw: unknown, gameId: string, handNumber: 
       const transition = engine.replayTransition(item.stateBefore, actor.id, item.action);
       const action = { sequence: item.sequence, actorSeat: actor.seat, type: item.action.type,
         amount: item.action.type === "call" ? engine.getLegalActions(item.stateBefore).find(a => a.type === "call")?.amount ?? null : "amount" in item.action ? item.action.amount ?? null : null };
-      for (const frame of transition.frames) frames.push({ ...frame, action: frame.kind === "action" ? action : null,
-        players: frame.players.map(p => ({ seat: p.seat, stack: p.stack, bet: p.bet, folded: p.folded, allIn: p.allIn, cards: null })) });
+      const leaving = new Set(item.stateBefore.config.players.filter(p => p.leaving).map(p => p.id));
+      for (const frame of transition.frames) {
+        frames.push({ ...frame, action: frame.kind === "action" ? action : null,
+          players: frame.players.map(p => ({ seat: p.seat, stack: p.stack, bet: p.bet, folded: p.folded, allIn: p.allIn, cards: null })) });
+        leavingByFrame.push(leaving);
+      }
       state = transition.after;
     }
     if (!isDeepStrictEqual(state.engineState, final.engineState)) throw new Error();
@@ -64,17 +70,21 @@ export function reconstructHandReplay(raw: unknown, gameId: string, handNumber: 
         const visible = publicFinal.players.find(e => e.id === p.id && e.seat === p.seat);
         if (!numeric || !visible) throw new Error();
         return { seat: p.seat, stack: numeric.stack, bet: numeric.committedStreet,
-          folded: numeric.folded, allIn: numeric.allIn, cards: visible.holeCards };
+          folded: numeric.folded, allIn: numeric.allIn, cards: visible.holeCards,
+          ...(visible.holeCards && visible.bestHand ? { bestHand: visible.bestHand } : {}) };
       }) });
+    const finalAssignments = engine.publicProjection(final, null);
+    const winnerId = findGameWinnerId(finalAssignments.players, finalAssignments.street);
+    const gameWinnerSeat = start.players.find(p => p.id === winnerId)?.seat;
     const replay = replayResponseSchema.parse({ replay: { gameId, handNumber, bigBlind: initial.config.bigBlind, dealerSeat: start.buttonSeat,
-      smallBlindSeat: start.smallBlindSeat, bigBlindSeat: start.bigBlindSeat, participants, frames, pots: engine.replayPots(final) } }).replay;
+      smallBlindSeat: start.smallBlindSeat, bigBlindSeat: start.bigBlindSeat, participants, frames, ...(gameWinnerSeat === undefined ? {} : { gameWinnerSeat }), pots: engine.replayPots(final) } }).replay;
     const holdings = start.players.map(p => {
       const config = initial.config.players.find(c => c.id === p.id && c.seat === p.seat)!;
       const cards = [...engine.heroCards(initial, p.id)];
       if (cards.length !== 2) throw new Error();
       return { id: p.id, seat: p.seat, controller: config.controller, token: config.playerToken, cards };
     });
-    return { replay, holdings };
+    return { replay, holdings, leavingByFrame };
   } catch (error) {
     if (error instanceof ReplayOutcome) throw error;
     throw new ReplayOutcome("REPLAY_UNAVAILABLE");
@@ -86,8 +96,17 @@ export function projectHandReplay(source: ReturnType<typeof reconstructHandRepla
   const owners = source.holdings.filter(p => token !== null && p.controller === "human" && p.token === token);
   if (owners.length > 1) throw new ReplayOutcome("REPLAY_UNAVAILABLE");
   const owner = owners[0];
-  return replayResponseSchema.parse({ replay: { ...source.replay, frames: source.replay.frames.map(frame => ({ ...frame,
-    players: frame.players.map(p => ({ ...p, cards: p.seat === owner?.seat ? owner.cards : p.cards })) })) } }).replay;
+  if (!owner) return source.replay;
+  const handCategories = source.replay.frames.map((frame, index) => {
+    const player = frame.players.find(p => p.seat === owner.seat);
+    return frame.street !== "complete" && frame.board.length >= 3 && player && !player.folded &&
+      !source.leavingByFrame[index]?.has(owner.id)
+      ? evaluateVisibleCards(owner.cards, frame.board).category : null;
+  });
+  return replayResponseSchema.parse({ replay: { ...source.replay, viewer: { seat: owner.seat, handCategories },
+    frames: source.replay.frames.map(frame => ({ ...frame,
+      players: frame.players.map(p => ({ ...p, cards: p.seat === owner.seat ? owner.cards : p.cards })),
+    })) } }).replay;
 }
 export async function getHandReplay(read: () => Promise<unknown>, gameId: string, handNumber: number, token: string | null): Promise<HandReplay> {
   return projectHandReplay(reconstructHandReplay(await read(), gameId, handNumber), token);

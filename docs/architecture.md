@@ -168,6 +168,16 @@ Engine events provide action and street frames, including automatic runouts befo
 settlement. Per-pot awards come from the validated completed engine state. Other
 players' cards appear only in Result through the existing public projection rules;
 only the viewer's own cards appear earlier. Private snapshots never leave the service.
+The private response includes the verified historical viewer seat and their eligible
+current-hand categories. Both response types can include controller distinctions,
+public showdown categories and a historical table winner when available. Legacy
+shared snapshots continue to parse without these optional fields.
+
+Live play, both replay routes and [Storybook](storybook.md) render the felt, board,
+pot and positioned seats through `TableSurface`. Its seat props describe the
+visible presentation. Live play supplies the optional countdown and bot information
+interaction. Replay supplies historical amounts, action badges and pot awards,
+using the historical big blind and the viewer seat only in private review.
 
 The strict browser-safe `replay-contracts.ts` allowlist is shared by the route and
 `api.games.replay`. Successes and errors use `private, no-store`. Expected missing,

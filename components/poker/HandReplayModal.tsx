@@ -12,8 +12,8 @@ import { Button } from "@/components/Button";
 import { ModalTurnWarning } from "./ModalTurnWarning";
 import styles from "./HandReplayModal.module.css";
 
-export function HandReplayModal({ gameId, handNumber, onClose, onBack, restoreFocus, fallbackFocus }: {
-  gameId: string; handNumber: number;
+export function HandReplayModal({ gameId, handNumber, onClose, onBack, showCurrentHand, restoreFocus, fallbackFocus }: {
+  gameId: string; handNumber: number; showCurrentHand?: boolean;
   onClose: () => void; onBack?: () => void;
   restoreFocus: RefObject<HTMLElement | null>; fallbackFocus: RefObject<HTMLElement | null>;
 }) {
@@ -50,7 +50,7 @@ export function HandReplayModal({ gameId, handNumber, onClose, onBack, restoreFo
         {load.status === "error" ? <Button onClick={() => { setLoad({ status: "loading" }); setAttempt(a => a + 1); }}>{t("replay.retry")}</Button> : null}</p> : null}
       {load.status === "error" ? <GameErrorDetails report={load.diagnostics ?? []} /> : null}
       {replay ? <>
-        <ReplayViewer replay={replay} active={!sharing} />
+        <ReplayViewer replay={replay} viewer={replay.viewer} showCurrentHand={showCurrentHand} active={!sharing} />
         <ReplaySharing gameId={gameId} handNumber={handNumber} open={sharing} onAvailabilityChange={setCanShare} onClose={() => setSharing(false)} restoreFocus={shareRef} />
       </> : null}
       {onBack ? <Button onClick={onBack}>{t("replay.back")}</Button> : null}

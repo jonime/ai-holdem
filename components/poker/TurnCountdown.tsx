@@ -30,7 +30,11 @@ export function TurnCountdown({ game, announce = false, always = false }: { game
     </span>
   </>;
   if (!urgent && !always) return null;
-  const seconds = Math.ceil(remaining / 1000);
+  return <CountdownBadge seconds={Math.ceil(remaining / 1000)} />;
+}
+
+export function CountdownBadge({ seconds }: { seconds: number }) {
+  const { t } = useI18n();
   return <span data-turn-countdown className={styles.countdown} role="timer" aria-live="off"
     aria-label={t("timer.countdown", { seconds })}>{seconds}</span>;
 }

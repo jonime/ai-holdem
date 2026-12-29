@@ -267,6 +267,11 @@ stack line shows only the remaining stack. Settled Result frames hide these bet
 badges. The selected action’s player is highlighted. The action counter and description
 share one compact line (for example, “1/13: Alex folds”).
 
+The replay uses the live table layout and highlights the next player to act.
+Private review places your historical seat at the bottom and respects your
+current-hand category setting. Open the **Pot** breakdown on Result to see each
+pot’s awards. Public links use neutral seat ordering.
+
 Your historical ownership cookie reveals your own cards throughout. Other cards
 appear only at Result under the existing showdown/authorized-reveal rules. Reused
 seats and duplicate names never grant historical ownership. Incomplete or

@@ -39,3 +39,5 @@ benchmarks/session-adaptation/continuation-ledger.json*
 
 benchmarks/session-adaptation/llm-freeze.json
 benchmarks/session-adaptation/llm-ledger.json*
+
+storybook-static/

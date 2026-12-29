@@ -3,6 +3,12 @@
 This project is a security-sensitive browser poker game. Contributions must follow the current code and docs, not assumptions from older notes or earlier designs.
 Any change that weakens validation, privacy boundaries, migration safety, or version-checked mutation rules is not acceptable.
 
+## Component gallery
+
+Run `npm run storybook` to review poker components and deterministic replay
+scenarios. PR CI checks `npm run build-storybook`. See the [Storybook guide](docs/storybook.md)
+for browser verification, story links and Pages publishing.
+
 ## Before you start
 
 - Use Node.js 24 or newer.
