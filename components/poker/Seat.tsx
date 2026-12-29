@@ -1,48 +1,54 @@
 import { useAmounts, AmountText } from "./AmountDisplay";
 import { SeatRoleBadge } from "./SeatRoleBadge";
 import { PlayingCard } from "@/components/poker/PlayingCard";
-import type {
-  LatestPlayerAction,
-  PublicPokerPlayer,
-} from "@/components/poker/types";
+import type { LatestPlayerAction } from "./types";
+import type { PokerHandCategory } from "@/lib/poker/types";
+import type { ReactNode } from "react";
 import { describeSeatStatus } from "@/components/poker/view-model";
 import { useI18n } from "@/components/poker/I18nProvider";
 import styles from "@/components/poker/Seat.module.css";
 
+export type SeatPlayer = Readonly<{
+  seat: number;
+  name: string;
+  controller?: "human" | "bot";
+  status: "open" | "claimed" | "bot";
+  stack: number;
+  committedStreet: number;
+  inHand: boolean;
+  folded: boolean;
+  allIn: boolean;
+  leaving: boolean;
+  holeCards: readonly string[] | null;
+  bestHand?: PokerHandCategory | null;
+  currentHandCategory?: PokerHandCategory | null;
+}>;
+
+export type SeatProps = Readonly<{
+  player: SeatPlayer;
+  isViewer: boolean;
+  showCurrentHand: boolean;
+  handActive: boolean;
+  countdown?: ReactNode;
+  active: boolean;
+  winner: boolean;
+  winnerAmount: number | null;
+  awardBreakdown?: readonly { pot: number; amount: number }[];
+  latestAction: LatestPlayerAction | null;
+  dealerSeat: number | null;
+  smallBlindSeat: number | null;
+  bigBlindSeat: number | null;
+  gameWinner: boolean;
+  onAboutBot?: (opener: HTMLButtonElement) => void;
+}>;
+
 export function Seat({
-  player,
-  isViewer,
-  showCurrentHand,
-  handActive,
-  countdown,
-  active,
-  winner,
-  winnerAmount,
-  latestAction,
-  dealerSeat,
-  smallBlindSeat,
-  bigBlindSeat,
-  gameWinner,
-  onAboutBot,
-}: {
-  readonly onAboutBot?: (id: string, opener: HTMLButtonElement) => void;
-  readonly isViewer: boolean;
-  readonly showCurrentHand: boolean;
-  readonly handActive: boolean;
-  readonly countdown?: import("react").ReactNode;
-  readonly player: PublicPokerPlayer;
-  readonly active: boolean;
-  readonly winner: boolean;
-  readonly winnerAmount: number | null;
-  readonly latestAction: LatestPlayerAction | null;
-  readonly dealerSeat: number | null;
-  readonly smallBlindSeat: number | null;
-  readonly bigBlindSeat: number | null;
-  readonly gameWinner: boolean;
-}) {
+  player, isViewer, showCurrentHand, handActive, countdown, active, winner,
+  winnerAmount, awardBreakdown, latestAction, dealerSeat, smallBlindSeat, bigBlindSeat,
+  gameWinner, onAboutBot,
+}: SeatProps) {
   const { dictionary, locale, t } = useI18n();
   const { format, spoken } = useAmounts();
-  const isAi = player.controller === "bot";
   const isOpen = player.status === "open";
   const showLiveCategory = isViewer && handActive && showCurrentHand;
   const category = player.bestHand ?? (showLiveCategory ? player.currentHandCategory : null);
@@ -76,13 +82,14 @@ export function Seat({
 
   return (
     <section role="group" aria-label={player.name}
-      className={`${styles.seat} ${isAi ? "" : styles.humanSeat} ${player.folded ? styles.foldedSeat : ""} ${isBusted ? styles.bustedSeat : ""} ${active ? styles.activeSeat : ""} ${winner ? styles.winnerSeat : ""}`}
+      data-seat-folded={player.folded} data-seat-winner={winner} data-seat-active={active}
+      className={`${styles.seat} ${player.controller === "human" ? styles.humanSeat : ""} ${player.folded ? styles.foldedSeat : ""} ${isBusted ? styles.bustedSeat : ""} ${active ? styles.activeSeat : ""} ${winner ? styles.winnerSeat : ""}`}
     >
       <span className={styles.seatNumber}>{player.seat + 1}</span>
       <div className={styles.seatHeading}>
-        {isAi ? <button type="button" className={`${styles.seatLabel} ${styles.botName}`}
+        {player.controller === "bot" && onAboutBot ? <button type="button" className={`${styles.seatLabel} ${styles.botName}`}
           title={player.name} aria-label={t("botInformation.open", { name: player.name })} aria-haspopup="dialog"
-          onClick={event => onAboutBot?.(player.id, event.currentTarget)}>
+          onClick={event => onAboutBot(event.currentTarget)}>
           <span>{player.name}</span>
         </button> : <span title={player.name} className={styles.seatLabel}>{player.name}</span>}
       </div>
@@ -95,7 +102,7 @@ export function Seat({
       {countdown}
       <strong><span className="sr-only">{t("replay.stack")}: </span><span data-seat-stack><AmountText>{format(player.stack)}</AmountText></span></strong>
       <span className="sr-only">{t("replay.bet")}: {spoken(player.committedStreet)}</span>
-      {handActive && player.committedStreet > 0 && !hasWagerBadge ? <span className={styles.committedBet}>
+      {handActive && player.committedStreet > 0 && !hasWagerBadge ? <span className={styles.committedBet} data-seat-bet={player.committedStreet}>
         {t("replay.bet")} <AmountText>{format(player.committedStreet)}</AmountText>
       </span> : null}
       {hasWagerBadge ? (
@@ -129,7 +136,12 @@ export function Seat({
         <span className={`${styles.seatStatus} ${isYourTurn ? styles.yourTurnStatus : ""}`} data-seat-status>
           {status ? <AmountText>{status}</AmountText> : null}
           {status && award ? " " : null}
-          {award ? <span className={styles.winnerAmount}><AmountText>{award}</AmountText></span> : null}
+          {award ? <span className={styles.winnerAmount}
+            role={awardBreakdown ? "group" : undefined}
+            aria-label={awardBreakdown && winnerAmount !== null
+              ? t("result.award", { player: player.name, amount: spoken(winnerAmount) }) : undefined}
+            title={awardBreakdown?.map(({ pot, amount }) => `${t("replay.pot")} ${pot}: ${format(amount)}`).join(" · ")}
+          ><AmountText>{award}</AmountText></span> : null}
         </span>
       ) : null}
     </section>

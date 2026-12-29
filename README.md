@@ -143,6 +143,7 @@ rendering, environment handling, or deployment behavior.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the contributor workflow, translations,
 local Supabase E2E and SQL checks, HTTP contracts, and deployed Realtime verification.
+The [Storybook guide](docs/storybook.md) covers the component gallery.
 Bot evaluations and benchmarks are documented in [benchmarks/README.md](benchmarks/README.md).
 
 ## Deployment

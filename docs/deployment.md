@@ -20,6 +20,14 @@ explicitly supplied error reference in Vercel runtime logs as the exact
 `requestReference` on `application_request_failed`; a missing reference cannot be
 correlated with a server event. See [safe application diagnostics](../CONTRIBUTING.md#safe-application-diagnostics).
 
+## Component gallery deployment
+
+The [Storybook publishing guide](storybook.md) describes the manual GitHub Pages
+workflow from `main`. The Pages artifact contains the static gallery and its
+fictional stories. Replay presentation metadata uses existing historical
+snapshots with optional fields for compatibility. It requires no schema migration
+or backfill.
+
 ## Shared replay rollout
 
 Apply `20261031000000_add_replay_shares.sql` and the additive

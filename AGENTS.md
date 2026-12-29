@@ -767,6 +767,11 @@ See [the recovery guide](benchmarks/preflop-candidate/README.md#preserved-baseli
 
 ## Completed-hand replay
 
+`TableSurface` and `Seat` render presentation props for live play, both replay
+viewers and Storybook. Keep private historical viewer metadata out of shared
+snapshots. Keep Storybook fixture-only, and run `build-storybook` and
+`test:storybook` when changing the shared surface. See [the gallery guide](docs/storybook.md).
+
 Deploy `20261030000000_add_hand_replay.sql` before the replay route. The single-statement
 service-role read keeps initial/final/pre-action snapshots and hand-scoped reveals
 server-only. Validate sequences, actors, legality and engine snapshot equality;

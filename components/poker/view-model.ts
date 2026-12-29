@@ -8,6 +8,8 @@ import type {
   LatestPlayerAction,
 } from "@/components/poker/types";
 import { type Locale } from "@/lib/i18n";
+import { findGameWinnerId } from "@/lib/poker/table-winner";
+export { findGameWinnerId };
 import type { GameDictionary } from "@/lib/i18n/types";
 
 export { formatChips } from "./amounts";
@@ -281,22 +283,6 @@ export async function copyInviteUrl(
   } catch {
     return false;
   }
-}
-
-export function findGameWinnerId(
-  players: readonly Pick<PublicPokerPlayer, "id" | "stack" | "status">[],
-  street: PokerStreet | null,
-): string | null {
-  if (street !== "complete") {
-    return null;
-  }
-
-  const remainingPlayers = players.filter(
-    (player) =>
-      (player.status === "claimed" || player.status === "bot") &&
-      player.stack > 0,
-  );
-  return remainingPlayers.length === 1 ? remainingPlayers[0].id : null;
 }
 
 export function describeBotConfiguration(

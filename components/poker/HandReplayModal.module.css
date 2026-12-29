@@ -2,52 +2,26 @@
 .content { padding: 20px; }
 .content h2 { font-size: 20px; margin: 0; }
 .controls { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; }
-.table { background: #174e42; color: #fff; padding: 16px; border-radius: 20px; margin: 12px 0; text-align: center; }
-.board, .cards { display: flex; justify-content: center; gap: 4px; margin: 8px 0; }
-.players { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 12px; margin-top: 12px; margin-bottom: 12px; }
-.player { position: relative; background: #123d34; border: 2px solid #ffffff40; border-radius: 12px; padding: 8px; display: flex; flex-direction: column; gap: 4px; font-size: 12px; overflow-wrap: anywhere; }
-.player[data-last-actor="true"] { border-color: #f1c66d; }
 .description p { margin: 6px 0; }
 .headerActions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-left: auto; }
 .streets { margin-top: 16px; }
-.playerName { min-height: 24px; padding-inline: 24px; display: flex; align-items: center; justify-content: center; }
-.playerStatus { min-height: 1.3em; line-height: 1.3; }
 .counter { font-variant-numeric: tabular-nums; white-space: nowrap; }
-@media (max-width: 560px) { .players { grid-template-columns: repeat(2, minmax(0, 1fr)); } .content { padding: 12px; } }
 
-.player .award { border-color: var(--sun); color: var(--sun); font-weight: 700; white-space: nowrap; }
 
-.player .betBadge { white-space: nowrap; }
 
-.player[data-replay-folded="true"] { opacity: 0.6; }
 .shareDialog { width: min(520px, calc(100vw - 24px)); }
 
 /* Keep all three controls together, including longer translated Replay labels. */
 .playback { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: stretch; }
 .playback > button { min-width: 0; overflow-wrap: anywhere; }
 .dialog { background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--elevation); }
-.table { position: relative; height: 430px; padding: 0; margin: 16px 0; border-radius: 44% / 25%; background: radial-gradient(ellipse, #13785b, var(--felt-surface)); border: 6px solid var(--felt-edge); color: var(--on-felt); }
-.board { position: absolute; top: 48%; left: 50%; transform: translate(-50%, -50%); margin: 0; }
-.table > strong { position: absolute; left: 50%; top: 37%; transform: translateX(-50%); color: var(--sun); font-variant-numeric: tabular-nums; }
-.players { position: absolute; inset: 0; display: block; margin: 0; }
-.player { position: absolute; left: var(--seat-x); top: var(--seat-y); transform: translate(-50%, -50%); width: 112px; min-height: 128px; padding: 8px 4px; background: var(--seat-surface); color: var(--on-felt); border: 1px solid #85a697; font-variant-numeric: tabular-nums; gap: 2px; }
-.playerName { font-size: 11px; padding-inline: 14px; min-height: 24px; }
-.cards { margin: 2px 0; }
-.cards [data-playing-card] { width: 26px; height: 36px; font-size: 15px; }
-.player .award { background: var(--seat-surface); }
 @media (max-width: 640px) {
   .dialog:not(.shareDialog) { align-self: stretch; width: 100%; height: 100dvh; max-height: 100dvh; border-radius: 0; }
   .content { padding: 12px; }
-  .table { height: 448px; border-width: 4px; }
-  .player { left: var(--mobile-x); top: var(--mobile-y); width: 82px; min-height: 104px; font-size: 10px; padding-top: 14px; }
-  .playerName { padding-inline: 0; font-size: 10px; min-height: 20px; }
-  .player .cards [data-playing-card] { width: 20px; height: 28px; font-size: 12px; }
-  .board [data-playing-card] { width: 24px; height: 34px; font-size: 14px; }
-  .table > strong { top: 43%; font-size: 12px; }
-  .board { top: 53%; }
   .streets { gap: 4px; }
   .streets button { flex: 1; min-width: 0; font-size: 11px; padding-inline: 4px; }
   .shareDialog { width: 100%; align-self: end; border-radius: 16px 16px 0 0; }
 }
-.players { pointer-events: none; }
-.player { pointer-events: auto; }
+.awards { margin: 8px 0; }
+.awards summary { cursor: pointer; }
+.awards ul { padding-inline-start: 20px; list-style: disc; }

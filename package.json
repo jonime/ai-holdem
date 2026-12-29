@@ -84,7 +84,10 @@
     "test:sql:shares": "node scripts/local-replay-shares.mjs",
     "benchmark:river-candidate": "node benchmarks/river-candidate/run.mjs",
     "benchmark:llm-quarter-pot": "node benchmarks/llm-quarter-pot/reproduce.mjs",
-    "test:e2e:deployment": "node scripts/e2e/deployment.mjs"
+    "test:e2e:deployment": "node scripts/e2e/deployment.mjs",
+    "storybook": "storybook dev -p 6006 --disable-telemetry",
+    "build-storybook": "storybook build --disable-telemetry",
+    "test:storybook": "playwright test -c playwright.storybook.config.ts"
   },
   "dependencies": {
     "@hivetech/poker-engine": "1.0.1",
@@ -102,7 +105,9 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.0",
+    "@fontsource/space-grotesk": "6.0.1",
     "@playwright/test": "1.66.1",
+    "@storybook/react-vite": "11.1.2",
     "@tailwindcss/postcss": "^4",
     "@types/mdx": "2.0.14",
     "@types/node": "^26",
@@ -110,6 +115,7 @@
     "@types/react-dom": "^19",
     "eslint": "10.14.0",
     "eslint-config-next": "16.4.2",
+    "storybook": "11.1.2",
     "tailwindcss": "^4",
     "typescript": "^5",
     "vite": "8.3.5",

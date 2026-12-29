@@ -19,8 +19,8 @@ test("shares fixed snapshots, copies with fallback, plays without live activity 
     await page.getByRole("complementary", { name: "Actions" }).getByRole("button", { name: "Review", exact: true }).last().click();
     await page.getByRole("button", { name: "Result", exact: true }).click();
     const selected = await page.locator("[data-replay-frame]").getAttribute("data-replay-frame");
-    const folded = page.locator('[data-replay-folded="true"]').first();
-    await expect(folded).toHaveCSS("opacity", "0.6");
+    const folded = page.locator('[data-seat-folded="true"]').first();
+    await expect(folded.locator("[data-seat-stack]").locator("..")).toHaveCSS("opacity", "0.55");
     await page.getByRole("button", { name: "Share hand", exact: true }).click();
     await expect(page.locator("dialog[open]")).toHaveCount(2);
     await expect(page.locator('dialog[aria-label="Review hand"]')).toBeVisible();

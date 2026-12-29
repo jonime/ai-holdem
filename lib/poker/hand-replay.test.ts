@@ -45,6 +45,16 @@ describe("completed hand replay", () => {
     expect(result.frames.filter(f => f.kind === "street").map(f => f.street)).toEqual(["flop", "turn", "river"]);
     expect(result.frames.at(-1)?.kind).toBe("result");
     expect(result.pots).toEqual(engine.replayPots(row.finalState));
+    expect(result.viewer?.seat).toBe(0);
+    for (const [index, frame] of result.frames.entries()) {
+      if (frame.street === "preflop" || frame.street === "complete") expect(result.viewer?.handCategories[index]).toBeNull();
+      else expect(result.viewer?.handCategories[index]).toBeTruthy();
+      if (frame.kind === "result") {
+        expect(frame.players.every(player => player.cards && player.bestHand)).toBe(true);
+      } else {
+        expect(frame.players.every(player => player.bestHand === undefined)).toBe(true);
+      }
+    }
     for (const frame of result.frames.slice(0, -1)) {
       expect(frame.players[0].cards).toHaveLength(2);
       expect(frame.players.slice(1).every(p => p.cards === null)).toBe(true);
@@ -155,6 +165,13 @@ describe("fixed shared replay visibility", () => {
     expect(Object.keys(snapshot.replay).sort()).toEqual(["bigBlind", "bigBlindSeat", "dealerSeat", "frames", "participants", "pots", "smallBlindSeat"]);
     expect(JSON.stringify(snapshot)).not.toMatch(/gameId|handNumber|playerToken|engineState|p0|private-token|deck|provider|modelId/);
     expect(snapshot.replay.participants.every(p => p.name === "Same name")).toBe(true);
+    expect(snapshot.replay.participants.find(p => p.seat === 4)?.controller).toBe("bot");
+    expect(snapshot.replay.frames.at(-1)?.players.filter(p => p.bestHand).map(p => p.seat).sort()).toEqual([1, 2]);
+    const privateReview = await replay(row, "private-token-3");
+    expect(privateReview.viewer?.seat).toBe(3);
+    expect(privateReview.viewer?.handCategories.every(category => category === null)).toBe(true);
+    const { sharedReplaySchema } = await import("@/lib/http/share-contracts");
+    expect(sharedReplaySchema.safeParse({ ...snapshot, replay: { ...snapshot.replay, viewer: privateReview.viewer } }).success).toBe(false);
     const before = JSON.stringify(snapshot);
     row.revealedIds.push("p5");
     expect(JSON.stringify(snapshot)).toBe(before);

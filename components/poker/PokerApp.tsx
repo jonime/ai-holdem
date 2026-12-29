@@ -396,6 +396,7 @@ export default function PokerApp({ gameId, helpContent, helpTitle }: {
     {overlay.kind === "handReplay" ? <HandReplayModal key={`${gameId}:${overlay.handNumber}`}
       gameId={game?.id ?? gameId ?? ""} handNumber={overlay.handNumber}
       onClose={backToResults ?? closeOverlay} onBack={backToActions}
+      showCurrentHand={settings.preferences.showCurrentHand}
       restoreFocus={openerRef} fallbackFocus={helpOpenerRef} /> : null}
     {overlay.kind === "botInformation" && informationPlayer && !unavailable && game?.status !== "waiting" ? (
       <BotInformationModal player={informationPlayer} onClose={closeOverlay}

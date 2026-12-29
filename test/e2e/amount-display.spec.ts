@@ -120,8 +120,8 @@ test("results, Actions and both replay viewers use historical blinds with legacy
     await expect(dialog.locator("[data-replay-frame]")).toHaveAttribute("data-replay-frame", "1");
     await expect(dialog.locator("[data-replay-announcement]")).toHaveText(announced!);
     await dialog.getByRole("button", { name: "Preflop", exact: true }).click();
-    await expect(dialog.locator("[data-replay-bet]").first()).toContainText(formatAmount(replay.frames[0].players.find(p => p.bet > 0)!.bet, "en-US", "bigBlinds", replay.bigBlind));
-    await expect(dialog.locator("[data-replay-stack]").first()).toContainText(formatAmount(replay.frames[0].players[0].stack, "en-US", "bigBlinds", replay.bigBlind));
+    await expect(dialog.locator("[data-seat-bet]").first()).toContainText(formatAmount(replay.frames[0].players.find(p => p.bet > 0)!.bet, "en-US", "bigBlinds", replay.bigBlind));
+    await expect(dialog.locator("[data-seat-stack]").first()).toContainText(formatAmount(replay.frames[0].players[0].stack, "en-US", "bigBlinds", replay.bigBlind));
     await scanAccessibility(page, "big-blind-replay");
     await page.setViewportSize({ width: 375, height: 812 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
@@ -134,14 +134,14 @@ test("results, Actions and both replay viewers use historical blinds with legacy
     await page.setViewportSize({ width: 1280, height: 900 });
     await hands.nth(0).getByRole("button", { name: "Review", exact: true }).click();
     await expect(dialog.getByText("Amounts shown in chips; blind size unavailable", { exact: true })).toBeVisible();
-    await expect(dialog.locator("[data-replay-stack]").first()).toContainText("chips");
+    await expect(dialog.locator("[data-seat-stack]").first()).toContainText("chips");
     const token = "a".repeat(64);
     await page.setViewportSize({ width: 375, height: 812 });
     for (const historical of [true, false]) {
       const shared = sharedReplaySchema.parse({ schemaVersion: 1, replay: { ...snapshot, ...(historical ? { bigBlind } : {}) } });
       await page.route(`**/api/replays/${token}`, route => route.fulfill({ json: shared }));
       await page.goto(`/replay/${token}`);
-      await expect(page.locator("[data-replay-stack]").first()).toContainText(formatAmount(snapshot.frames[0].players[0].stack, "en-US", "bigBlinds", historical ? bigBlind : undefined));
+      await expect(page.locator("[data-seat-stack]").first()).toContainText(formatAmount(snapshot.frames[0].players[0].stack, "en-US", "bigBlinds", historical ? bigBlind : undefined));
       if (!historical) await expect(page.getByText("Amounts shown in chips; blind size unavailable", { exact: true })).toBeVisible();
       await scanAccessibility(page, historical ? "big-blind-shared" : "legacy-chip-shared");
     }

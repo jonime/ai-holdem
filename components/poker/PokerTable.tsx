@@ -1,14 +1,11 @@
-import type { CSSProperties } from "react";
-import { seatPositions } from "./seat-position";
 import { useAmounts, AmountText } from "./AmountDisplay";
 import { useEffect, useState } from "react";
 import { TurnCountdown } from "./TurnCountdown";
 import { turnRemainingMs } from "./turn-clock";
 import { adjustTarget, clampTarget, potPresetTarget, validatedTarget } from "@/components/poker/bet-sizing";
 import { CompletedHandResult } from "@/components/poker/CompletedHandResult";
-import { PlayingCard } from "@/components/poker/PlayingCard";
 import { Button } from "@/components/Button";
-import { Seat } from "@/components/poker/Seat";
+import { TableSurface } from "./TableSurface";
 import styles from "@/components/poker/PokerTable.module.css";
 import type {
   Game,
@@ -89,7 +86,6 @@ export function PokerTable({
   readonly latestActions: Readonly<Record<string, LatestPlayerAction>>;
 }) {
   const { t } = useI18n();
-  const positions = seatPositions(linearSeats, human?.id);
   const { format, spoken, mode } = useAmounts(game.poker.bigBlind);
   const [, tickTimer] = useState(0);
   useEffect(() => {
@@ -172,48 +168,27 @@ export function PokerTable({
           {onResults ? <Button variant="ghost" size="small" onClick={event => onResults(event.currentTarget)}>{t("results.title")}</Button> : null}
         </div>
       </div>
-      <div className={styles.felt}>
-        <div className={styles.centerTable}>
-          <div className={styles.pot}>
-            {t("table.pot")}{" "}
-            <strong><AmountText>{format(game.poker.pot)}</AmountText></strong>
-          </div>
-          <div className={styles.communityCards}>
-            {[
-              ...game.poker.communityCards,
-              ...Array(Math.max(0, 5 - game.poker.communityCards.length)).fill(
-                "",
-              ),
-            ].map((card, index) => (
-              <PlayingCard key={`${card}-${index}`} card={card || undefined} />
-            ))}
-          </div>
-        </div>
-        <div className={styles.positionedSeats}>
-          {linearSeats.map(player => {
-            const position = positions.get(player.id)!;
-            return <div key={player.id} className={styles.seatPosition} data-table-seat={player.seat}
-              style={{ "--seat-x": `${position.x}%`, "--seat-y": `${position.y}%`, "--mobile-x": `${position.mobileX}%`, "--mobile-y": `${position.mobileY}%` } as CSSProperties}>
-            <Seat
-              player={player}
-              onAboutBot={onAboutBot}
-              isViewer={human !== null && human.id === player.id}
-              showCurrentHand={showCurrentHand}
-              handActive={game.poker.street !== null && game.poker.street !== "complete"}
-              countdown={game.turnTimer?.actorEngineId === player.id ? <TurnCountdown game={game} /> : undefined}
-              active={game.poker.currentActorId === player.id}
-              winner={game.poker.winnerIds.includes(player.id)}
-              winnerAmount={game.poker.winnerAmounts[player.id] ?? null}
-              latestAction={latestActions[player.id] ?? null}
-              dealerSeat={game.poker.dealerSeat}
-              smallBlindSeat={game.poker.smallBlindSeat}
-              bigBlindSeat={game.poker.bigBlindSeat}
-              gameWinner={player.id === gameWinnerId}
-            />
-            </div>;
-          })}
-        </div>
-      </div>
+      <TableSurface
+        board={game.poker.communityCards}
+        pot={game.poker.pot}
+        bigBlind={game.poker.bigBlind}
+        viewerSeat={human?.seat}
+        dealerSeat={game.poker.dealerSeat}
+        smallBlindSeat={game.poker.smallBlindSeat}
+        bigBlindSeat={game.poker.bigBlindSeat}
+        handActive={game.poker.street !== null && game.poker.street !== "complete"}
+        showCurrentHand={showCurrentHand}
+        seats={linearSeats.map(player => ({
+          player,
+          active: game.poker.currentActorId === player.id,
+          countdown: game.turnTimer?.actorEngineId === player.id ? <TurnCountdown game={game} /> : undefined,
+          winner: game.poker.winnerIds.includes(player.id),
+          winnerAmount: game.poker.winnerAmounts[player.id] ?? null,
+          latestAction: latestActions[player.id] ?? null,
+          gameWinner: player.id === gameWinnerId,
+          onAboutBot: onAboutBot ? opener => onAboutBot(player.id, opener) : undefined,
+        }))}
+      />
       <section className={styles.actionTray}>
         {game.turnTimer && isHumanTurn ? <TurnCountdown key={game.turnTimer.decisionId} game={game} announce /> : null}
         <div className={styles.flowStatus} role="status" aria-live="polite" aria-atomic="true">

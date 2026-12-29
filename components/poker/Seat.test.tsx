@@ -16,7 +16,7 @@ function render(overrides = {}, isViewer = true, showCurrentHand = true, handAct
     <Seat player={player} isViewer={isViewer} showCurrentHand={showCurrentHand} handActive={handActive}
       active={state.active ?? true} winner={state.winner ?? false} winnerAmount={state.winnerAmount ?? null}
       latestAction={state.latestAction ?? null} dealerSeat={null}
-      smallBlindSeat={null} bigBlindSeat={null} gameWinner={false} />
+      smallBlindSeat={null} bigBlindSeat={null} gameWinner={false} onAboutBot={() => {}} />
   </I18nProvider>);
 }
 it("renders current category and status as separate elements using explicit identity", () => {

@@ -47,6 +47,7 @@ const eslintConfig = defineConfig([
     "test-results/**",
     "integration-logs/**",
     "out/**",
+    "storybook-static/**",
     "build/**",
     "next-env.d.ts",
   ]),
