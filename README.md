@@ -5,6 +5,7 @@ Play against Equity Rules, TypeSafe Jev, Upright Eevo, or configurable LLM bots;
 authoritative for cards, turns, legal actions, betting, pots, and winners.
 
 [Play AI Hold’em](https://www.aiholdem.gg) ·
+[Storybook component gallery](https://jonime.github.io/ai-holdem/) ·
 [Source code](https://github.com/jonime/ai-holdem)
 
 ## Overview

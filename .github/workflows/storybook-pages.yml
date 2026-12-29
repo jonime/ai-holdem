@@ -1,6 +1,20 @@
 name: Publish Storybook to GitHub Pages
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/storybook-pages.yml'
+      - '.storybook/**'
+      - 'stories/**'
+      - 'components/**'
+      - 'lib/**'
+      - 'app/globals.css'
+      - '.nvmrc'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'postcss.config.mjs'
+      - 'tsconfig.json'
   workflow_dispatch:
 
 permissions:

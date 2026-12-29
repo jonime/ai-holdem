@@ -22,9 +22,9 @@ correlated with a server event. See [safe application diagnostics](../CONTRIBUTI
 
 ## Component gallery deployment
 
-The [Storybook publishing guide](storybook.md) describes the manual GitHub Pages
-workflow from `main`. The Pages artifact contains the static gallery and its
-fictional stories. Replay presentation metadata uses existing historical
+The [Storybook publishing guide](storybook.md) covers automatic GitHub Pages
+publishing from `main` and the manual trigger. The Pages artifact contains the
+static gallery and its fictional stories. Replay presentation metadata uses existing historical
 snapshots with optional fields for compatibility. It requires no schema migration
 or backfill.
 
